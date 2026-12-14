@@ -1,0 +1,27 @@
+﻿@{
+    string pageTitle = "Route academy";
+    int age = 22;
+    List<int> numbers = [1, 2, 3, 4, 5];
+}
+
+<h1>@pageTitle</h1>
+
+<p>Age: @age</p>
+
+<p>@(age + 1)</p>
+
+@if (age >= 18)
+{
+    <p>Adult</p>
+}
+
+<ul>
+    @foreach (var number in numbers)
+    {
+        <li>@number</li>
+    }
+</ul>
+
+@* <a href="/Home/Index">Home</a> *@
+<a asp-controller="Home" asp-action="Index">Home</a>
+ 
