@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using MVC_Project.Contexts;
+using MVC_Project.Profiles;
 using MVC_Project.Repositories.Classes;
 using MVC_Project.Repositories.Interfaces;
+using MVC_Project.Services.Classes;
+using MVC_Project.Services.Interfaces;
 
 namespace MVC_Project
 {
@@ -22,6 +25,12 @@ namespace MVC_Project
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+
+            //Default life time --> transient
+            builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
 
             var app = builder.Build();
 

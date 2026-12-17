@@ -4,7 +4,7 @@ using MVC_Project.Entities.DetailsEntities;
 
 namespace MVC_Project.Configurations
 {
-    public class MemberConfigurations : GymUserConfigs<Member> , IEntityTypeConfiguration<Member>
+    public class MemberConfigurations : GymUserConfigs<Member>, IEntityTypeConfiguration<Member>
     {
         public override void Configure(EntityTypeBuilder<Member> builder)
         {
