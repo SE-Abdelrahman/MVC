@@ -55,5 +55,60 @@ namespace MVC_Project.Controllers
             TempData["SuccessMessage"] = "Member created successfully";
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberByIdToUpdateAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdateMemberViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var result = await _memberService.UpdateMemberAsync(id, model, ct);
+            if (!result)
+            {
+                ModelState.AddModelError("", "No edits were saved");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Member updated successfully";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberDetailsByIdAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken] 
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+        {
+            var result = await _memberService.RemoveMemberAsync(id, ct);
+            if (result)
+                TempData["SuccessMessage"] = "Member deleted successfully";
+            else
+                TempData["ErrorMessage"] = "Member could not be deleted";
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

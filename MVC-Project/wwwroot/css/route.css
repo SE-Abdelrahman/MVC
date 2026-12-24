@@ -1339,6 +1339,31 @@ a {
     font-size: 13px;
 }
 
+.building-number-wrap {
+    position: relative;
+}
+
+.building-number-input {
+    direction: ltr;
+    text-align: left;
+    color: transparent;
+    caret-color: var(--ink);
+}
+
+.building-number-input::-webkit-inner-spin-button,
+.building-number-input::-webkit-outer-spin-button {
+    opacity: 1;
+}
+
+.building-number-display {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    color: var(--ink);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
 .date-input-wrap {
     position: relative;
 }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MVC_Project.Entities.DetailsEntities;
+using MVC_Project.Repositories.Classes;
 using MVC_Project.Repositories.Interfaces;
 using MVC_Project.Services.Interfaces;
 using MVC_Project.ViewModels.Members;
@@ -9,11 +10,13 @@ namespace MVC_Project.Services.Classes
     public class MemberService : IMemberService
     {
         private readonly IMemberRepository _memberRepository;
+        private readonly IMembershipRepository _membershipRepository;
         private readonly IMapper _mapper;
 
-        public MemberService(IMemberRepository memberRepository, IMapper mapper)
+        public MemberService(IMemberRepository memberRepository,IMembershipRepository membershipRepository,  IMapper mapper)
         {
             _memberRepository = memberRepository;
+            _membershipRepository = membershipRepository;
             _mapper = mapper;
         }
 
@@ -50,6 +53,12 @@ namespace MVC_Project.Services.Classes
             return membersViewModels;
         }
 
+        public async Task<UpdateMemberViewModel?> GetMemberByIdToUpdateAsync(int memberId, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == memberId, ct: ct);
+            return member is null ? null : _mapper.Map<UpdateMemberViewModel>(member);
+        }
+
         public async Task<MemberDetailsViewModel?> GetMemberDetailsByIdAsync(int memberId, CancellationToken ct = default)
         {
             var now = DateTime.Now;
@@ -78,6 +87,36 @@ namespace MVC_Project.Services.Classes
             //    MembershipStatus = membership is null ? null : membership?.StartDate <= now ? "Active" : "Upcoming"
             //};
             return memberDetailsViewModel;
+        }
+
+        public async Task<bool> RemoveMemberAsync(int memberId, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == memberId, tracking: true, ct: ct);
+            if (member is null) return false;
+
+            var now = DateTime.Now;
+            if (await _membershipRepository.AnyAsync(m => m.MemberId == memberId && m.EndDate > now, ct))
+                return false;
+
+            var result = await _memberRepository.DeleteAsync(member, ct) > 0;
+            return result;
+        }
+
+        public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id, tracking: true, ct: ct);
+            if (member is null) return false;
+
+            if (await _memberRepository.AnyAsync(m => m.Email == model.Email && m.Id != id, ct))
+                return false;
+
+            if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone && m.Id != id, ct))
+                return false;
+
+            // Map the new values from the vm into the existing member entity [Tracked entity]
+            _mapper.Map<UpdateMemberViewModel, Member>(model, member);
+
+            return await _memberRepository.UpdateAsync(ct) > 0;
         }
     }
 }

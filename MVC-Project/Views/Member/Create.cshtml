@@ -70,7 +70,18 @@
         <div class="form-grid three">
             <div class="field">
                 <label asp-for="BuildingNumber"></label>
-                <input asp-for="BuildingNumber" class="input-r" min="1" max="9000" />
+                <div class="building-number-wrap">
+                    <input asp-for="BuildingNumber"
+                           type="number"
+                           inputmode="numeric"
+                           min="1"
+                           max="9000"
+                           step="1"
+                           lang="en-US"
+                           dir="ltr"
+                           class="input-r building-number-input" />
+                    <span id="BuildingNumberDisplay" class="building-number-display" aria-hidden="true"></span>
+                </div>
                 <span asp-validation-for="BuildingNumber" class="field-error"></span>
             </div>
             <div class="field">
@@ -97,6 +108,15 @@
     <script>
         const dateText = document.getElementById("DateOfBirthText");
         const dateInput = document.getElementById("DateOfBirth");
+        const buildingNumberInput = document.getElementById("BuildingNumber");
+        const buildingNumberDisplay = document.getElementById("BuildingNumberDisplay");
+
+        function updateBuildingNumberDisplay() {
+            buildingNumberDisplay.textContent = buildingNumberInput.value;
+        }
+
+        buildingNumberInput.addEventListener("input", updateBuildingNumberDisplay);
+        updateBuildingNumberDisplay();
 
         function updateDateInput() {
             const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dateText.value.trim());

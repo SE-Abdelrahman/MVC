@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MVC_Project.Contexts;
+using MVC_Project.DataSeeding;
+using MVC_Project.Extensions;
 using MVC_Project.Profiles;
 using MVC_Project.Repositories.Classes;
 using MVC_Project.Repositories.Interfaces;
@@ -10,7 +12,7 @@ namespace MVC_Project
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -26,13 +28,19 @@ namespace MVC_Project
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>)); //Open generic
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
 
             //Default life time --> transient
             builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
 
             var app = builder.Build();
+
+            // Data Seeding
+            await app.MigrateAndSeedAsync();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
