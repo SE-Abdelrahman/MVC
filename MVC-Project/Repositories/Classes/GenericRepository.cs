@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace MVC_Project.Repositories.Classes
 {
-    public class GenericRepository<TEntity>: IGenericRepository<TEntity> where TEntity : BaseEntity
+    public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : BaseEntity
     {
         protected readonly AppDbContext _dbContext;
         protected readonly DbSet<TEntity> Set;
@@ -16,6 +16,7 @@ namespace MVC_Project.Repositories.Classes
             _dbContext = dbContext;
             Set = dbContext.Set<TEntity>();
         }
+
         public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
         {
             Set.Add(entity);
@@ -25,6 +26,11 @@ namespace MVC_Project.Repositories.Classes
         public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
         {
             return await Set.AnyAsync(predicate, ct);
+        }
+
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken ct = default)
+        {
+            return predicate is null ? await Set.CountAsync(ct) : await Set.CountAsync(predicate, ct);
         }
 
         public async Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default)

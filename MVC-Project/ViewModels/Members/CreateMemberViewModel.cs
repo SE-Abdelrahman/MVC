@@ -5,6 +5,19 @@ namespace MVC_Project.ViewModels.Members
 {
     public class CreateMemberViewModel
     {
+        /*
+         IFormFile : Interface c#
+         Represent a file uploaded by user and provides access to its info and content
+
+         FileName --> Get the original name of the uploaded file
+         Length --> Get the size in bytes
+         ContentType --> Get The MIME TYPE [image/jpeg , application/pdf]
+         OpenReadStream () --> Open a stream to read the uploaded file's content
+         CopyToAsync() --> Copies the uploaded file content to another stream
+        */
+        [Required(ErrorMessage = "Profile photo is required")]
+        public IFormFile? Photo { get; set; }
+
         [Required(ErrorMessage = "Name is required")]
         [StringLength(50, MinimumLength = 2, ErrorMessage = "Name must be between 2 and 50")]
         [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Name can only contains letters and spaces")]

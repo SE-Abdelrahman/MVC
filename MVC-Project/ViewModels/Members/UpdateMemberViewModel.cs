@@ -4,6 +4,9 @@ namespace MVC_Project.ViewModels.Members
 {
     public class UpdateMemberViewModel
     {
+        public IFormFile? Photo { get; set; }
+        public string? CurrentPhotoFileName { get; set; }
+
         public string? Name { get; set; } = default!;
 
         [Required(ErrorMessage = "Email is required")]

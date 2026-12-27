@@ -1,4 +1,4 @@
-﻿// Route · Gym Management — small UI helpers (no framework needed)
+// Route · Gym Management — small UI helpers (no framework needed)
 (function () {
     // Sidebar toggle on small screens
     document.querySelectorAll("[data-nav-toggle]").forEach(btn =>
@@ -43,11 +43,71 @@
         input.addEventListener("change", () => {
             const file = input.files && input.files[0];
             if (!file || !preview) return;
-            const img = document.createElement("img");
-            img.className = preview.className;
-            img.alt = "Selected photo";
-            img.src = URL.createObjectURL(file);
-            preview.replaceWith(img);
+            if (preview instanceof HTMLImageElement) {
+                if (preview.dataset.previewUrl) URL.revokeObjectURL(preview.dataset.previewUrl);
+                preview.dataset.previewUrl = URL.createObjectURL(file);
+                preview.src = preview.dataset.previewUrl;
+                preview.alt = "Selected photo";
+            }
         });
+    });
+    // Keep session number and date/time fields readable with English numerals.
+    document.querySelectorAll("[data-session-capacity]").forEach(input => {
+        const display = document.getElementById("CapacityDisplay");
+        if (!display) return;
+        const updateDisplay = () => { display.textContent = input.value; };
+        input.addEventListener("input", updateDisplay);
+        updateDisplay();
+    });
+
+    document.querySelectorAll("[data-session-datetime-text]").forEach(textInput => {
+        const nativeInput = document.getElementById(textInput.dataset.sessionDatetimeText);
+        if (!nativeInput) return;
+
+        const showNativeValue = () => {
+            const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(nativeInput.value);
+            if (!match) {
+                textInput.value = "";
+                return;
+            }
+
+            const [, year, month, day, hourText, minute] = match;
+            const hour = Number(hourText);
+            const period = hour >= 12 ? "PM" : "AM";
+            const hour12 = String(hour % 12 || 12).padStart(2, "0");
+            textInput.value = `${month}/${day}/${year} ${hour12}:${minute} ${period}`;
+        };
+
+        const updateNativeValue = () => {
+            const match = /^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(textInput.value.trim());
+            if (!match) {
+                nativeInput.value = "";
+                return;
+            }
+
+            const [, month, day, year, hourText, minute, periodText] = match;
+            const monthNumber = Number(month);
+            const dayNumber = Number(day);
+            const hourNumber = Number(hourText);
+            const minuteNumber = Number(minute);
+            const dateCheck = new Date(Date.UTC(Number(year), monthNumber - 1, dayNumber));
+            if (dateCheck.getUTCFullYear() !== Number(year)
+                || dateCheck.getUTCMonth() + 1 !== monthNumber
+                || dateCheck.getUTCDate() !== dayNumber
+                || monthNumber < 1 || monthNumber > 12
+                || hourNumber < 1 || hourNumber > 12
+                || minuteNumber < 0 || minuteNumber > 59) {
+                nativeInput.value = "";
+                return;
+            }
+
+            let hour24 = hourNumber % 12;
+            if (periodText.toUpperCase() === "PM") hour24 += 12;
+            nativeInput.value = `${year}-${month}-${day}T${String(hour24).padStart(2, "0")}:${minute}`;
+        };
+
+        textInput.addEventListener("input", updateNativeValue);
+        nativeInput.addEventListener("change", showNativeValue);
+        showNativeValue();
     });
 })();

@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using MVC_Project.Entities.DetailsEntities;
 using MVC_Project.ViewModels.Members;
+using MVC_Project.ViewModels.Memberships;
 using MVC_Project.ViewModels.Plans;
+using MVC_Project.ViewModels.Sessions;
 using MVC_Project.ViewModels.Trainers;
 
 namespace MVC_Project.Profiles
@@ -14,6 +16,8 @@ namespace MVC_Project.Profiles
             MapPlan();
             MapMember();
             MapTrainer();
+            MapMembership();
+            MapSession();
         }
 
         //Automapper maps properties with matching names automatically
@@ -37,6 +41,7 @@ namespace MVC_Project.Profiles
         private void MapMember()
         {
             CreateMap<CreateMemberViewModel, Member>()
+                .ForMember(dest => dest.Photo, options => options.Ignore())
                 .ForMember(dest => dest.DateOfBirth,
                  options => options.MapFrom(src => src.DateOfBirth.ToDateTime(TimeOnly.MinValue)))
                 .ForMember(dest => dest.Address,
@@ -67,12 +72,15 @@ namespace MVC_Project.Profiles
                 .ForMember(dest => dest.MembershipStatus, options => options.Ignore());
 
             CreateMap<Member, UpdateMemberViewModel>()
+                .ForMember(dest => dest.Photo, options => options.Ignore())
+                .ForMember(dest => dest.CurrentPhotoFileName, options => options.MapFrom(src => src.Photo))
                 .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
                 .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
                 .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street));
 
             CreateMap<UpdateMemberViewModel, Member>()
                 .ForMember(dest => dest.Name, opt => opt.Ignore())
+                .ForMember(dest => dest.Photo, opt => opt.Ignore())
                 .AfterMap((src, dest) =>
                 {
                      dest.Address.City = src.City;
@@ -142,6 +150,34 @@ namespace MVC_Project.Profiles
                     dest.Address.City = src.City;
                     dest.Address.Street = src.Street;
                 });
+        }
+
+        private void MapMembership()
+        {
+            CreateMap<Membership, MembershipViewModel>()
+                .ForMember(dist => dist.MemberName, opt => opt.MapFrom(src => src.Member.Name))
+                .ForMember(dist => dist.PlanName, opt => opt.MapFrom(src => src.Plan.Name));
+        }
+
+        private void MapSession()
+        {
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name));
+
+            CreateMap<CreateSessionViewModel, Session>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.Trainer, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.UpdatedAt, opt => opt.Ignore());
+
+            CreateMap<Session, UpdateSessionViewModel>();
+
+            CreateMap<UpdateSessionViewModel, Session>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.Capacity, opt => opt.Ignore())
+                .ForMember(dest => dest.Trainer, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.UpdatedAt, opt => opt.Ignore());
         }
     }
 }

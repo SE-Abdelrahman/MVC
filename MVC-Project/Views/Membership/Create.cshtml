@@ -1,0 +1,118 @@
+﻿@model CreateMembershipViewModel
+@{
+    ViewData["Title"] = "New membership";
+    var members = Model.Members;
+    var plans = Model.Plans;
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">New membership</h1>
+        <p class="page-sub">Put a member on a plan. The end date is calculated from the plan's duration.</p>
+    </div>
+</div>
+
+@if (!members.Any() || !plans.Any())
+{
+    <div class="callout" style="max-width:860px;margin-bottom:18px">
+        <i class="bi bi-info-circle"></i>
+        <div>
+            @if (!members.Any())
+            {
+                <span>No members are available yet. <a asp-controller="Member" asp-action="Create">Add a new member</a>.</span>
+            }
+            else
+            {
+                <span>There are no active plans. <a asp-controller="Plan" asp-action="Index">Activate a plan</a> first.</span>
+            }
+        </div>
+    </div>
+}
+
+<form asp-action="Create" method="post"  class="card-r form-card">
+    <div asp-validation-summary="ModelOnly" class="form-alert"></div>
+
+    <div class="form-section">
+        <h2 class="form-section-title">Membership details</h2>
+        <p class="form-section-hint">Choose an active plan. If the member already has a current membership, the new one is queued after it ends.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="MemberId"></label>
+                <select asp-for="MemberId" asp-items="members" class="input-r">
+                    <option value="0">Choose a member</option>
+                </select>
+                <span asp-validation-for="MemberId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="PlanId"></label>
+                <select asp-for="PlanId" asp-items="plans" class="input-r">
+                    <option value="0">Choose a plan</option>
+                </select>
+                <span asp-validation-for="PlanId" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="StartDate"></label>
+                <div class="date-input-wrap">
+                    <input id="StartDateText"
+                           type="text"
+                           class="input-r date-input-text"
+                           placeholder="mm/dd/yyyy"
+                           inputmode="numeric"
+                           autocomplete="off" />
+                    <input asp-for="StartDate"
+                           type="date"
+                           class="date-picker-native"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           aria-label="Choose membership start date" />
+                    <i class="bi bi-calendar3 date-picker-icon" aria-hidden="true"></i>
+                </div>
+                <div class="field-hint">Today or later. A future date makes it "Upcoming".</div>
+                <span asp-validation-for="StartDate" class="field-error"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a class="btn-r btn-ghost-r" asp-action="Index">Cancel</a>
+        <button type="submit" class="btn-r btn-primary-r"><i class="bi bi-check2"></i> Create membership</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const startDateText = document.getElementById("StartDateText");
+        const startDateInput = document.getElementById("StartDate");
+
+        function updateStartDateInput() {
+            const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(startDateText.value.trim());
+            if (!match) {
+                startDateInput.value = "";
+                return;
+            }
+
+            const [, month, day, year] = match;
+            const isoDate = `${year}-${month}-${day}`;
+            const parsedDate = new Date(`${isoDate}T00:00:00`);
+            startDateInput.value = parsedDate.getFullYear() === Number(year)
+                && parsedDate.getMonth() + 1 === Number(month)
+                && parsedDate.getDate() === Number(day)
+                ? isoDate
+                : "";
+        }
+
+        startDateText.addEventListener("input", updateStartDateInput);
+        startDateInput.addEventListener("change", () => {
+            if (!startDateInput.value) return;
+
+            const [year, month, day] = startDateInput.value.split("-");
+            startDateText.value = `${month}/${day}/${year}`;
+        });
+
+        if (startDateInput.value) {
+            const [year, month, day] = startDateInput.value.split("-");
+            startDateText.value = `${month}/${day}/${year}`;
+        }
+    </script>
+}
+

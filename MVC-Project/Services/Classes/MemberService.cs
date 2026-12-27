@@ -11,12 +11,18 @@ namespace MVC_Project.Services.Classes
     {
         private readonly IMemberRepository _memberRepository;
         private readonly IMembershipRepository _membershipRepository;
+        private readonly IAttachmentService _attachmentService;
         private readonly IMapper _mapper;
 
-        public MemberService(IMemberRepository memberRepository,IMembershipRepository membershipRepository,  IMapper mapper)
+        public MemberService(
+            IMemberRepository memberRepository,
+            IMembershipRepository membershipRepository,
+            IAttachmentService attachmentService,
+            IMapper mapper)
         {
             _memberRepository = memberRepository;
             _membershipRepository = membershipRepository;
+            _attachmentService = attachmentService;
             _mapper = mapper;
         }
 
@@ -31,9 +37,17 @@ namespace MVC_Project.Services.Classes
             if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone, ct))
                 return false;
 
+            var (isPhotoValid, photoFileName) = await _attachmentService.UploadAsync(model.Photo, ct);
+            if (!isPhotoValid)
+                return false;
+
             var member = _mapper.Map<Member>(model);
+            member.Photo = photoFileName;
 
             var result = await _memberRepository.AddAsync(member, ct);
+            if (result <= 0 && photoFileName is not null)
+                await _attachmentService.DeleteAsync(photoFileName, ct);
+
             return result > 0;
         }
 
@@ -99,6 +113,9 @@ namespace MVC_Project.Services.Classes
                 return false;
 
             var result = await _memberRepository.DeleteAsync(member, ct) > 0;
+            if (result && member.Photo is not null)
+                await _attachmentService.DeleteAsync(member.Photo, ct);
+
             return result;
         }
 
@@ -113,10 +130,36 @@ namespace MVC_Project.Services.Classes
             if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone && m.Id != id, ct))
                 return false;
 
+            string? newPhotoFileName = null;
+            if (model.Photo is not null)
+            {
+                var (isPhotoValid, uploadedFileName) = await _attachmentService.UploadAsync(model.Photo, ct);
+                if (!isPhotoValid)
+                    return false;
+
+                newPhotoFileName = uploadedFileName;
+            }
+
+            var oldPhotoFileName = member.Photo;
+
             // Map the new values from the vm into the existing member entity [Tracked entity]
             _mapper.Map<UpdateMemberViewModel, Member>(model, member);
+            if (newPhotoFileName is not null)
+                member.Photo = newPhotoFileName;
 
-            return await _memberRepository.UpdateAsync(ct) > 0;
+            var result = await _memberRepository.UpdateAsync(ct) > 0;
+            if (!result && newPhotoFileName is not null)
+                await _attachmentService.DeleteAsync(newPhotoFileName, ct);
+            else if (result && newPhotoFileName is not null && oldPhotoFileName is not null)
+                await _attachmentService.DeleteAsync(oldPhotoFileName, ct);
+
+            return result;
+        }
+
+        public async Task<string?> GetMemberPhotoFileNameAsync(int memberId, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == memberId, ct: ct);
+            return member?.Photo;
         }
     }
 }

@@ -9,12 +9,31 @@
     </div>
 </div>
 
-<form asp-action="Create" method="post" class="card-r form-card">
+@*
+application/x-www-form-urlencoded  --> Name=Ahmed&Age=35
+
+text/plain  --> Send form data as plain text
+
+multipart/form-data  --> sends form data in separate parts
+*@
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="card-r form-card">
     <div asp-validation-summary="ModelOnly" class="form-alert"></div>
     <div class="form-section">
         <h2 class="form-section-title">Personal info</h2>
         <p class="form-section-hint">Email and phone must be unique.</p>
         <div class="form-grid">
+            <div class="field full">
+                <label asp-for="Photo" class="photo-field-label">Profile photo</label>
+                <label class="photo-drop">
+                    <img id="member-photo-preview" class="avatar" src="~/images/default-avatar.png" alt="Member photo preview" />
+                    <span>
+                        <strong>Choose a member photo</strong>
+                        <small>Click to browse your files (JPG, JPEG or PNG. Maximum size 5 MB).</small>
+                    </span>
+                    <input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png" data-photo-input="#member-photo-preview" />
+                </label>
+                <span asp-validation-for="Photo" class="field-error"></span>
+            </div>
             <div class="field full">
                 <label asp-for="Name">Full name</label>
                 <input asp-for="Name" class="input-r" placeholder="e.g. Ahmed Hassan" />

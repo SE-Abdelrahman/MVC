@@ -8,10 +8,12 @@ namespace MVC_Project.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberController(IMemberService memberService)
+        public MemberController(IMemberService memberService, IAttachmentService attachmentService)
         {
             _memberService = memberService;
+            _attachmentService = attachmentService;
         }
 
         [HttpGet]
@@ -31,6 +33,23 @@ namespace MVC_Project.Controllers
                 return RedirectToAction(nameof(Index));
             }
             return View(memberViewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id, CancellationToken ct)
+        {
+            var fileName = await _memberService.GetMemberPhotoFileNameAsync(id, ct);
+            if (fileName is null)
+                return NotFound();
+
+            var (content, contentType) = await _attachmentService.GetFileAsync(fileName, ct);
+            if (content is null || contentType is null)
+            {
+                content?.Dispose();
+                return NotFound();
+            }
+
+            return File(content, contentType);
         }
 
         [HttpGet]

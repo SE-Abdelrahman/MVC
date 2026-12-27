@@ -15,5 +15,7 @@ namespace MVC_Project.Services.Interfaces
         Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default);
 
         Task<bool> RemoveMemberAsync(int memberId, CancellationToken ct = default);
+
+        Task<string?> GetMemberPhotoFileNameAsync(int memberId, CancellationToken ct = default);
     }
 }
